@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>રામધન સનમાઇકા - Inventory Management</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Bill / Account Statement styles (from bill.html) -->
+    <style>
+        #billModal #input-panel {
+            max-width: 1080px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #999;
+            padding: 18px 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+            color: #000;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 12.5px;
+            line-height: 1.22;
+            border-radius: 8px;
+        }
+        #billModal #input-panel h2 {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 17px;
+            margin-bottom: 14px;
+            border-bottom: 2px solid #222;
+            padding-bottom: 5px;
+        }
+        #billModal .form-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        #billModal .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        #billModal .form-group label {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #222;
+        }
+        #billModal .form-group input,
+        #billModal .form-group select {
+            font-family: "Courier New", monospace;
+            font-size: 12.5px;
+            padding: 5px 7px;
+            border: 1px solid #888;
+            border-radius: 2px;
+            background: #fff;
+            color: #000;
+        }
+        #billModal .form-group input[type="number"] { width: 120px; text-align: right; }
+        #billModal .form-group input[type="date"]   { width: 140px; }
+        #billModal .form-group input[type="text"]   { width: 220px; }
+        #billModal .form-group select { width: 120px; }
+        #billModal .form-group .calc-amt {
+            font-weight: 700;
+            font-size: 13px;
+            padding: 5px 8px;
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            min-width: 100px;
+            text-align: right;
+        }
+        #billModal .section-title {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            margin: 16px 0 8px;
+            background: #efefef;
+            padding: 4px 9px;
+            border-left: 4px solid #222;
+        }
+        #billModal .entry-forms {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+        #billModal .entry-box {
+            flex: 1;
+            min-width: 300px;
+            border: 1px solid #bbb;
+            padding: 12px;
+            background: #f7f7f7;
+        }
+        #billModal .entry-box h3 {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            margin-bottom: 10px;
+            color: #111;
+        }
+        #billModal button {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12.5px;
+            padding: 6px 14px;
+            border: 1px solid #444;
+            background: #2a2a2a;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 2px;
+            margin-top: 6px;
+        }
+        #billModal button:hover { background: #444; }
+        #billModal button.danger { background: #a22; border-color: #822; }
+        #btn-generate {
+            background: #1a7a3a;
+            font-size: 14px;
+            padding: 9px 22px;
+        }
+        #btn-print {
+            background: #065a9e;
+            font-size: 14px;
+            padding: 9px 22px;
+            margin-left: 10px;
+        }
+        #billModal .entries-list {
+            margin-top: 10px;
+            max-height: 210px;
+            overflow-y: auto;
+            overflow-x: auto;
+            border: 1px solid #ccc;
+            background: #fff;
+        }
+        #billModal .entry-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 11.5px;
+        }
+        #billModal .entry-item:hover { background: #f3f3f3; }
+        #billModal .entry-item .amt { font-weight: 700; margin-right: 6px; }
+        #billModal .entry-item button {
+            padding: 1px 7px;
+            font-size: 11px;
+            margin: 0;
+        }
+        #billModal .entry-item.editable {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        #billModal .entry-item.editable .ed {
+            font-family: "Courier New", monospace;
+            font-size: 11.5px;
+            padding: 2px 5px;
+            border: 1px solid #bbb;
+            border-radius: 2px;
+            color: #000;
+            background: #fff;
+        }
+        #billModal .entry-item.editable input.ed[type="date"]   { width: 118px; }
+        #billModal .entry-item.editable input.ed[type="text"]   { width: 130px; }
+        #billModal .entry-item.editable input.ed[type="number"] { width: 90px; text-align: right; }
+        #billModal .entry-item.editable select.ed              { width: 78px; }
+        #billModal .entry-item.editable .amt {
+            font-weight: 700;
+            margin: 0 4px;
+            min-width: 70px;
+            text-align: right;
+        }
+        #billModal .entry-item.editable .ed-row { display: flex; gap: 4px; align-items: center; }
+        #billModal .edit-hint {
+            margin-top: 10px;
+            font-size: 11px;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #666;
+        }
+        #billModal .actions-bar {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #bbb;
+            text-align: center;
+        }
+        #statement-wrapper {
+            display: none;
+            max-width: 210mm;
+            margin: 25px auto;
+            color: #000;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 12.5px;
+            line-height: 1.22;
+        }
+        #statement-wrapper.show { display: block; }
+        #statement-wrapper .statement-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 11mm 13mm 14mm;
+            background: #fff;
+            position: relative;
+            page-break-after: always;
+            box-shadow: 0 0 12px rgba(0,0,0,0.15);
+        }
+        #statement-wrapper .statement-page:last-child { page-break-after: auto; }
+        #statement-wrapper .stmt-header { text-align: center; margin-bottom: 5px; }
+        #statement-wrapper .stmt-header .company {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            line-height: 1.1;
+        }
+        #statement-wrapper .stmt-header .address {
+            font-size: 10.5px;
+            margin-top: 2px;
+            line-height: 1.35;
+        }
+        #statement-wrapper .stmt-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin: 7px 0 1px;
+            font-size: 12px;
+        }
+        #statement-wrapper .stmt-meta .title { font-weight: 700; font-size: 12.5px; }
+        #statement-wrapper .stmt-meta .page-no { font-size: 12px; }
+        #statement-wrapper .period-line { font-size: 11.5px; margin-bottom: 3px; }
+        #statement-wrapper .ledger-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-top: 1.6px solid #000;
+        }
+        #statement-wrapper .ledger-table thead th {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-align: center;
+            padding: 3px 5px 4px;
+            border-bottom: 1px solid #000;
+        }
+        #statement-wrapper .ledger-table th.credit-h {
+            width: 50%;
+            border-right: 1px solid #000;
+        }
+        #statement-wrapper .ledger-table th.debit-h { width: 50%; }
+        #statement-wrapper .ledger-table td {
+            vertical-align: top;
+            padding: 0;
+            font-size: 12px;
+        }
+        #statement-wrapper .ledger-table td.credit-col {
+            width: 50%;
+            border-right: 1px solid #000;
+            padding: 4px 5px 2px 3px;
+        }
+        #statement-wrapper .ledger-table td.debit-col {
+            width: 50%;
+            padding: 4px 5px 2px 3px;
+        }
+        #statement-wrapper .entry-block { margin-bottom: 6px; line-height: 1.28; }
+        #statement-wrapper .entry-block .top-line { display: flex; justify-content: flex-start; gap: 6px; }
+        #statement-wrapper .entry-block .amt {
+            font-weight: 700;
+            white-space: nowrap;
+            min-width: 78px;
+            text-align: left;
+        }
+        #statement-wrapper .entry-block .main-desc { flex: 1; }
+        #statement-wrapper .entry-block .sub { margin-left: 84px; font-size: 11.5px; }
+        #statement-wrapper .balance-block { margin-top: 6px; padding-top: 3px; }
+        #statement-wrapper .cf-line,
+        #statement-wrapper .closing-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-weight: 700;
+            margin: 2px 0;
+        }
+        #statement-wrapper .cf-line .amt,
+        #statement-wrapper .closing-line .amt { min-width: 78px; text-align: left; }
+        #statement-wrapper .double-underline {
+            border-top: 1px solid #000;
+            border-bottom: 2.5px solid #000;
+            height: 3px;
+            margin: 3px 0 2px;
+        }
+        #statement-wrapper .single-line { border-top: 1px solid #000; margin: 2px 0; }
+        @media print {
+            body, html { background: #fff !important; }
+            .glass-nav, #inventoryTitleBanner, #mainApp > section, #mainApp > footer,
+            .toast-container, #loadingOverlay, #lockScreen, .modal-backdrop,
+            #deleteModal, #globalSearchModal { display: none !important; }
+            #billModal { display: block !important; }
+            .modal { position: static !important; overflow: visible !important; }
+            .modal-dialog { max-width: none !important; width: auto !important; margin: 0 !important; transform: none !important; }
+            .modal-content { border: none !important; box-shadow: none !important; background: #fff !important; }
+            .modal-header, .modal-footer { display: none !important; }
+            .modal-body { padding: 0 !important; overflow: visible !important; }
+            #input-panel { display: none !important; }
+            #statement-wrapper { display: block !important; margin: 0 !important; max-width: none !important; }
+            #statement-wrapper .statement-page {
+                width: 100%;
+                min-height: auto;
+                padding: 6mm 8mm;
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                page-break-after: always;
+            }
+            #statement-wrapper .statement-page:last-child { page-break-after: auto; }
+            @page { size: A4 portrait; margin: 8mm 10mm; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner-container">
+            <div class="spinner"></div>
+            <p class="mt-3 text-white">Loading Inventory...</p>
+        </div>
+    </div>
+
+    <!-- Password Lock Screen -->
+    <div id="lockScreen" class="lock-screen">
+        <div class="lock-card glass-card p-5 text-center">
+            <i class="bi bi-lock display-1 mb-3" style="opacity:0.5"></i>
+            <h3 class="mb-2">રામધન સનમાઇકા</h3>
+            <p class="text-muted mb-4">Enter password to continue</p>
+            <input type="password" id="passwordInput" class="form-control glass-input text-center mb-3"
+                   placeholder="Enter password" maxlength="10">
+            <div id="passwordAlert" class="alert d-none mb-3" role="alert"></div>
+            <button class="btn btn-glass-primary w-100" onclick="checkPassword()">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Unlock
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container (hidden until unlocked) -->
+    <div id="mainApp" class="container-fluid main-container" style="display:none">
+
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark glass-nav mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="#">
+                    <i class="bi bi-box-seam me-2"></i>રામધન સનમાઇકા
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#actions">
+                                <i class="bi bi-plus-circle me-1"></i>Add / Sell
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="openBillModal(); return false;" id="billNavBtn" title="Create Bill">
+                                <i class="bi bi-receipt me-1"></i>Bill
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#dashboard">
+                                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#containers">
+                                <i class="bi bi-grid-3x3-gap me-1"></i>Containers
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#inventory">
+                                <i class="bi bi-table me-1"></i>Inventory
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="plusDropdownBtn">
+                                <i class="bi bi-plus-lg"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end glass-dropdown" id="plusDropdown" data-bs-auto-close="false">
+                                <div class="dropdown-header-custom">
+                                    <span>Quick Links</span>
+                                </div>
+                                <div id="dynamicDropdownItems">
+                                    <!-- Dynamic items rendered here -->
+                                </div>
+                                <div class="dropdown-divider-custom"></div>
+                                <div class="dropdown-add-item px-2 py-1">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="newDropdownItemInput" class="form-control glass-input-dropdown" placeholder="Add new..." maxlength="30">
+                                        <button class="btn btn-add-dropdown" type="button" onclick="addDropdownItem()">
+                                            <i class="bi bi-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="nav-item dropdown" id="inventorySelectorWrapper">
+                            <a class="nav-link dropdown-toggle inventory-selector-btn" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="inventorySelectorBtn">
+                                <i class="bi bi-folder2-open me-1"></i><span id="currentInventoryLabel">Main Inventory</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end glass-dropdown" id="inventorySelectorDropdown">
+                                <div class="dropdown-header-custom"><span>Inventories</span></div>
+                                <div id="inventorySelectorList">
+                                    <!-- Rendered by JS -->
+                                </div>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="openGlobalSearch(); return false;" id="globalSearchBtn">
+                                <i class="bi bi-search"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Inventory Title Banner (shown for sub-inventories) -->
+        <div id="inventoryTitleBanner" class="mb-4" style="display:none">
+            <div class="glass-card p-3 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-folder2-open me-2" style="font-size:1.2rem;opacity:0.7"></i>
+                    <h4 class="mb-0 fw-bold" id="inventoryTitleText">Main Inventory</h4>
+                </div>
+                <button class="btn btn-glass-danger btn-sm" onclick="deleteCurrentSubInventory()">
+                    <i class="bi bi-trash me-1"></i>Delete Inventory
+                </button>
+            </div>
+        </div>
+
+        <!-- Add & Sell Section (Top) -->
+        <section id="actions" class="mb-5">
+            <div class="row g-4">
+
+                <!-- Add New Item Form -->
+                <div class="col-lg-8 col-md-10 mx-auto">
+                    <div class="glass-card p-4 h-100">
+                        <h3 class="section-title mb-4">
+                            <i class="bi bi-plus-circle me-2"></i>Add New Item
+                        </h3>
+                        <form id="addItemForm" onsubmit="return addRecord(event)">
+                            <div class="mb-3">
+                                <label class="form-label glass-label">Serial Number (Auto)</label>
+                                <input type="text" id="serialInput" class="form-control glass-input" disabled>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label glass-label">Finishing Material</label>
+                                <input type="text" id="materialInput" class="form-control glass-input"
+                                       placeholder="e.g., Royal White" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label glass-label">Finish Code</label>
+                                <input type="text" id="codeInput" class="form-control glass-input"
+                                       placeholder="e.g., RW101" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label glass-label">Available Stock</label>
+                                <input type="number" id="stockInput" class="form-control glass-input"
+                                       placeholder="e.g., 25" min="0" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label glass-label">Container</label>
+                                <select id="containerInput" class="form-select glass-input" required>
+                                    <option value="">Select Container</option>
+                                    <optgroup label="Upper Containers">
+                                        <option value="Upper 1">Upper 1</option>
+                                        <option value="Upper 2">Upper 2</option>
+                                        <option value="Upper 3">Upper 3</option>
+                                        <option value="Upper 4">Upper 4</option>
+                                        <option value="Upper 5">Upper 5</option>
+                                        <option value="Upper 6">Upper 6</option>
+                                        <option value="Upper 7">Upper 7</option>
+                                        <option value="Upper 8">Upper 8</option>
+                                        <option value="Upper 9">Upper 9</option>
+                                    </optgroup>
+                                    <optgroup label="Lower Containers">
+                                        <option value="Lower 1">Lower 1</option>
+                                        <option value="Lower 2">Lower 2</option>
+                                        <option value="Lower 3">Lower 3</option>
+                                        <option value="Lower 4">Lower 4</option>
+                                        <option value="Lower 5">Lower 5</option>
+                                        <option value="Lower 6">Lower 6</option>
+                                        <option value="Lower 7">Lower 7</option>
+                                        <option value="Lower 8">Lower 8</option>
+                                        <option value="Lower 9">Lower 9</option>
+                                        <option value="Lower 10">Lower 10</option>
+                                        <option value="Lower 11">Lower 11</option>
+                                        <option value="Lower 12">Lower 12</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div id="formAlert" class="alert d-none" role="alert"></div>
+                            <div class="d-flex gap-3">
+                                <button type="submit" class="btn btn-glass-primary flex-fill">
+                                    <i class="bi bi-plus-lg me-1"></i>Add Record
+                                </button>
+                                <button type="button" class="btn btn-glass-secondary flex-fill" onclick="resetForm()">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="mb-5">
+            <h2 class="section-title mb-4">
+                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+            </h2>
+            <div class="row g-3" id="dashboardCards">
+                <!-- Stats will be rendered by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Containers Section -->
+        <section id="containers" class="mb-5">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 class="section-title mb-0">
+                    <i class="bi bi-grid-3x3-gap me-2"></i>Containers
+                </h2>
+                <button class="btn btn-glass-primary btn-sm" onclick="toggleContainers()" id="toggleContainersBtn">
+                    <i class="bi bi-eye me-1"></i><span id="toggleBtnText">Show Containers</span>
+                </button>
+            </div>
+
+            <div id="containersContent" class="d-none">
+                <!-- Upper Containers -->
+                <h4 class="subsection-title mb-3">
+                    <i class="bi bi-arrow-up-circle me-2"></i>Upper Containers
+                </h4>
+                <div class="row g-3 mb-4" id="upperContainers">
+                    <!-- Rendered by JavaScript -->
+                </div>
+
+                <!-- Lower Containers -->
+                <h4 class="subsection-title mb-3">
+                    <i class="bi bi-arrow-down-circle me-2"></i>Lower Containers
+                </h4>
+                <div class="row g-3" id="lowerContainers">
+                    <!-- Rendered by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory Section -->
+        <section id="inventory" class="mb-5">
+            <h2 class="section-title mb-4">
+                <i class="bi bi-table me-2"></i>Inventory
+            </h2>
+
+            <!-- Search and Filters Row -->
+            <div class="row g-3 mb-4">
+                <!-- Search Bar -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="glass-card p-3">
+                        <div class="input-group">
+                            <span class="input-group-text glass-input-icon">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" id="searchInput" class="form-control glass-input"
+                                   placeholder="Search by Material, Code, or Container...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sort Dropdown -->
+                <div class="col-lg-2 col-md-6">
+                    <div class="glass-card p-3">
+                        <select id="sortSelect" class="form-select glass-input">
+                            <option value="">Sort By</option>
+                            <option value="material-asc">Material (A-Z)</option>
+                            <option value="material-desc">Material (Z-A)</option>
+                            <option value="code-asc">Code (A-Z)</option>
+                            <option value="code-desc">Code (Z-A)</option>
+                            <option value="stock-asc">Stock (Low-High)</option>
+                            <option value="stock-desc">Stock (High-Low)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filter Dropdown -->
+                <div class="col-lg-2 col-md-6">
+                    <div class="glass-card p-3">
+                        <select id="filterSelect" class="form-select glass-input">
+                            <option value="">All Items</option>
+                            <option value="upper">Upper Containers</option>
+                            <option value="lower">Lower Containers</option>
+                            <option value="low">Low Stock (1-5)</option>
+                            <option value="out">Out of Stock (0)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="glass-card p-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-glass-primary btn-sm" onclick="importCSV()">
+                                <i class="bi bi-upload me-1"></i>Import CSV
+                            </button>
+                            <button class="btn btn-glass-success btn-sm" onclick="exportCSV()">
+                                <i class="bi bi-download me-1"></i>Export CSV
+                            </button>
+                            <button class="btn btn-glass-danger btn-sm" onclick="resetInventory()">
+                                <i class="bi bi-trash me-1"></i>Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Table -->
+            <div class="glass-card">
+                <div class="table-responsive">
+                    <table class="table table-hover glass-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Finishing Material</th>
+                                <th>Finish Code</th>
+                                <th>Available Stock</th>
+                                <th>Container</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <!-- Rendered by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Empty State -->
+                <div id="emptyState" class="text-center py-5 d-none">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                    <p class="text-muted mt-3">No inventory found.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center py-4">
+            <p class="mb-1" style="color: #ffffff;">&copy; 2026 રામધન સનમાઇકા | Inventory Management System</p>
+            <p class="mb-0" style="color: #ffffff;">Made by Nihir Prajapati</p>
+        </footer>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-modal">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle text-warning me-2"></i>Confirm Delete
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body border-0">
+                    <p>Are you sure you want to delete this record?</p>
+                    <p class="text-muted small" id="deleteRecordInfo"></p>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-glass-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-glass-danger" id="confirmDeleteBtn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for CSV import -->
+    <input type="file" id="csvFileInput" accept=".csv" style="display:none">
+
+    <!-- Global Search Modal -->
+    <div class="modal fade" id="globalSearchModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content glass-modal">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">
+                        <i class="bi bi-search me-2"></i>Search All Inventories
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body border-0">
+                    <div class="mb-3">
+                        <input type="text" id="globalSearchInput" class="form-control glass-input"
+                               placeholder="Search by Material, Code, or Container..." autofocus>
+                    </div>
+                    <div id="globalSearchResults" style="max-height:50vh;overflow-y:auto;">
+                        <div class="text-center text-muted py-4">Type to search across all inventories...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bill / Account Statement Modal -->
+    <div class="modal fade" id="billModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+            <div class="modal-content glass-modal">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">
+                        <i class="bi bi-receipt me-2"></i>Bill / Account Statement
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body border-0">
+                    <div id="input-panel">
+                        <h2>Account Statement Generator — R S</h2>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Account / Customer Name</label>
+                                <input type="text" id="customerName" value="">
+                            </div>
+                            <div class="form-group">
+                                <label>Opening Balance (Debit)</label>
+                                <input type="number" id="openingBalance" value="0" step="0.01" min="0">
+                            </div>
+                        </div>
+
+                        <div class="section-title">Bill Management</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Bill ID</label>
+                                <input type="text" id="billIdDisplay" value="(auto)" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Saved Bills</label>
+                                <select id="savedBillsSelect" style="width:200px;" onchange="loadSelectedBill(this.value)">
+                                    <option value="">-- Select Saved Bill --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Load by ID</label>
+                                <div style="display:flex; gap:6px; align-items:flex-end;">
+                                    <input type="text" id="loadBillIdInput" placeholder="RS-0001" style="width:110px;">
+                                    <button type="button" onclick="loadBillById()" style="margin-top:0;">Load</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button type="button" onclick="newBill()" style="margin-top:0;">+ New Bill</button>
+                            </div>
+                        </div>
+
+                        <div class="edit-hint">Tip: Select a bill from <b>Saved Bills</b> (or load by ID), edit any entry inline (payment mode, rate, qty…), then press <b>Generate</b> — it saves back under the same Bill ID.</div>
+
+                        <div class="section-title">Add Entries</div>
+                        <div class="entry-forms">
+
+                            <!-- CREDIT - simplified -->
+                            <div class="entry-box">
+                                <h3>Credit Particulars</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Date</label>
+                                        <input type="date" id="crDate">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Mode</label>
+                                        <select id="crMode">
+                                            <option value="GPay">GPay</option>
+                                            <option value="Cash">Cash</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Amount</label>
+                                        <input type="number" id="crAmount" step="0.01" min="0" value="">
+                                    </div>
+                                </div>
+                                <button type="button" onclick="addCredit()">+ Add Credit</button>
+                                <div class="entries-list" id="creditList"></div>
+                            </div>
+
+                            <!-- DEBIT - structured -->
+                            <div class="entry-box">
+                                <h3>Debit Particulars</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Date</label>
+                                        <input type="date" id="drDate">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Item Name</label>
+                                        <input type="text" id="drItem" value="">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Rate</label>
+                                        <input type="number" id="drRate" step="0.01" min="0" value="" oninput="calcDebit()">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Qty</label>
+                                        <input type="number" id="drQty" step="0.001" min="0" value="" oninput="calcDebit()">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Amount</label>
+                                        <div class="calc-amt" id="drAmountDisplay">0.00</div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="addDebit()">+ Add Debit</button>
+                                <div class="entries-list" id="debitList"></div>
+                            </div>
+
+                        </div>
+
+                        <div class="actions-bar">
+                            <button id="btn-generate" onclick="generateStatement()">Generate Statement</button>
+                            <button id="btn-print" onclick="window.print()" style="display:none;">Print Statement</button>
+                        </div>
+                    </div>
+
+                    <div id="statement-wrapper"></div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-glass-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg me-1"></i>Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <!-- Custom JS -->
+    <script src="script.js"></script>
+</body>
+</html>
